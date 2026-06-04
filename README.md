@@ -63,8 +63,12 @@ Mom Test로 검증한 **진짜 문제**(손 검증 시 대각선 누락 → 전�
 | [`docs/PRD.md`](docs/PRD.md) | **단일 출처** — FR·SC·INV·계약·Gherkin·추적 매트릭스 |
 | [`docs/TDD_RED_TODO.md`](docs/TDD_RED_TODO.md) | Dual-Track **RED** 체크리스트 (Boundary `U-*` · Logic `D-*`) |
 | [`Report/01.MagicSquare_ProblemDefinition_Report.md`](Report/01.MagicSquare_ProblemDefinition_Report.md) | 문제 정의 · Mom Test 근거 · 실패 조건 · 세션 3 8계층 |
+| [`Report/02.MagicSquare_Session_Report.md`](Report/02.MagicSquare_Session_Report.md) | Mom Test ~ Harness 세션 종합 |
+| [`Report/03.MagicSquare_TDD_D-LOC-01_Session_Report.md`](Report/03.MagicSquare_TDD_D-LOC-01_Session_Report.md) | TDD · D-LOC-01 RED/GREEN · pytest 환경 |
 | [`Report/1.mom_test_workbook_magic_square_1004.md`](Report/1.mom_test_workbook_magic_square_1004.md) | Mom Test 인터뷰 워크북 · 증거 3줄 |
 | [`Prompts/magic_square_1004_mom_test_prompts.md`](Prompts/magic_square_1004_mom_test_prompts.md) | Mom Test 멘토·질문 10개(✅/❌) 프롬프트 |
+| [`Prompts/magic_square_1004_export_transcript.md`](Prompts/magic_square_1004_export_transcript.md) | 세션 1 Export Transcript |
+| [`Prompts/magic_square_1004_export_transcript_tdd_loc01.md`](Prompts/magic_square_1004_export_transcript_tdd_loc01.md) | TDD·D-LOC-01 Export Transcript |
 
 **읽는 순서 (권장):** Mom Test 워크북 → 문제 정의 보고서 → PRD
 
@@ -80,9 +84,13 @@ MagicSquare_xx/
 │   └── TDD_RED_TODO.md       ← RED 단계 To Do (U-* / D-*)
 ├── Report/
 │   ├── 01.MagicSquare_ProblemDefinition_Report.md
+│   ├── 02.MagicSquare_Session_Report.md
+│   ├── 03.MagicSquare_TDD_D-LOC-01_Session_Report.md
 │   └── 1.mom_test_workbook_magic_square_1004.md
 └── Prompts/
-    └── magic_square_1004_mom_test_prompts.md
+    ├── magic_square_1004_mom_test_prompts.md
+    ├── magic_square_1004_export_transcript.md
+    └── magic_square_1004_export_transcript_tdd_loc01.md
 ```
 
 ---
