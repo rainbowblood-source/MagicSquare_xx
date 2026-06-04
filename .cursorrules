@@ -1,0 +1,69 @@
+# MagicSquare_1004 — Cursor Rules (초안)
+
+## 프로젝트
+4×4 부분 마방진. Mom Test·PRD·Report 정렬. Python 3.10+, pytest.
+단일 출처: `docs/PRD.md`, `Report/01.MagicSquare_ProblemDefinition_Report.md`.
+
+## 도메인
+- 입력: `int[4][4]`. `0`=빈칸, **정확히 2개**. 값 `0` 또는 `1~16`, `1~16` 중복 금지.
+- 출력(완성): `int[6]` = `[r1,c1,n1,r2,c2,n2]`. 좌표 **1-index**. row-major 첫 빈칸 → 두 번째 빈칸.
+- 마방진 상수 **MC=34**. 검사 줄: 행4 + 열4 + 대각선2 = **10줄**. 순서: 행→열→대각선(↘,↙).
+
+## MagicConstant SSOT
+- `34`, `16`, `4`(격자 크기) 리터럴 **산재 금지**.
+- `src/entity/constants.py`(또는 동일 역할 모듈)에서만 정의·import.
+
+## 오류 코드 (Boundary 전담)
+| 코드 | 의미 |
+|------|------|
+| E001 | 4×4 크기 위반 |
+| E002 | 빈칸(`0`) 개수 ≠ 2 |
+| E003 | 값 범위 위반 (`0` 또는 1~16 외) |
+| E004 | 1~16 중복 |
+| E005 | 출력/계약 형식 위반 |
+| E006 | 도메인 규칙 위반 (10줄 합≠MC 등) |
+| E007 | 해 없음·완성 불가 |
+
+- **E001~E007 검증·throw는 `src/boundary`만.** Control은 위임·흐름만.
+- **`src/entity`는 E001~E005 처리 금지** — Boundary 통과 입력만 받는다.
+
+## ECB 아키텍처
+```
+boundary → control → entity
+```
+- `entity`: 순수 데이터·불변조건·판정. **외부 레이어 import 금지** (`entity → boundary|control` 금지).
+- `control`: 유스케이스·조합·흐름. Entity 호출, Boundary 결과 조립.
+- `boundary`: I/O·입력 검증(E001~E005)·출력 형식·에러 매핑.
+
+패키지: `src/{entity,control,boundary}/` — 테스트는 동명 `tests/` 하위.
+
+## Dual-Track TDD
+| Track | Layer | 테스트 | Mock |
+|-------|-------|--------|------|
+| Logic | entity, control | `tests/entity`, `tests/control` | **Domain Mock 금지** |
+| UI | boundary | `tests/boundary` | **Mock 허용** (Control/Entity 주입) |
+
+- Logic RED: Boundary·GUI import 금지. UI RED: 비즈니스 규칙을 UI 테스트에 넣지 않음.
+
+## 테스트 ID · 파일명
+- Logic: **`D-*`** → `tests/**/test_d_*.py`
+- UI(Boundary): **`U-*`** → `tests/**/test_u_*.py`
+- 테스트 docstring/주석에 ID 명시. PRD FR·INV와 추적.
+
+## TDD (엄격)
+- **RED → GREEN → REFACTOR** 한 사이클씩. Phase·Layer·Track을 작업 시작 시 선언.
+- RED: 실패 테스트 먼저. GREEN: 테스트가 요구하는 **최소** 구현(YAGNI).
+- **금지:** assert 완화, `@pytest.mark.skip`, `xfail`, `@patch`로 Logic 테스트 우회 통과.
+- 사이클 종료: `pytest` 전체 통과 확인.
+
+## AI 행동
+- **한국어**로 응답·주석(코드 식별자는 영문).
+- 코드 변경 시 **Phase(RED/GREEN/REFACTOR) · Layer(entity/control/boundary) · Track(Logic/UI)** 선언.
+- 요청 범위 밖 파일·기능 추가 금지. Mom Test **표면 문제**(앱·GUI 목적)를 FR로 올리지 않음.
+- **`git commit` / `git push`는 사용자가 명시 요청할 때만.**
+
+## 금지 패턴
+- Entity에 입출력 검증·print·파일 I/O.
+- Control/Entity에서 `34`/`16` 직접 리터럴.
+- Logic 테스트에서 Boundary 모듈 import.
+- RED 단계에서 Agent로 GREEN 구현(UI Track은 Ask/Plan 우선 가능).
