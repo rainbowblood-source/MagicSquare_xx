@@ -1,0 +1,5 @@
+"""MagicSquare_1004 domain constants (SSOT)."""
+
+GRID_SIZE = 4
+MAGIC_CONSTANT = 34
+MAX_CELL_VALUE = 16

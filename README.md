@@ -4,7 +4,8 @@
 
 | 항목 | 내용 |
 |------|------|
-| 상태 | **문서 단계** (v0.1) — 구현 코드 없음 |
+| 상태 | **RED 단계** (v0.1) — `tests/` 작성 중 · `src/` 미구현 |
+| RED 진행 | Logic **0/7** · Boundary **0/8** ([상세](docs/TDD_RED_TODO.md)) |
 | 기준일 | 2026-06-04 |
 | 페르소나 | 4×4 격자, 빈칸 2개(`0`), 1~16, 합 **34** 맞추는 **학습자** |
 
@@ -60,6 +61,7 @@ Mom Test로 검증한 **진짜 문제**(손 검증 시 대각선 누락 → 전�
 | 문서 | 역할 |
 |------|------|
 | [`docs/PRD.md`](docs/PRD.md) | **단일 출처** — FR·SC·INV·계약·Gherkin·추적 매트릭스 |
+| [`docs/TDD_RED_TODO.md`](docs/TDD_RED_TODO.md) | Dual-Track **RED** 체크리스트 (Boundary `U-*` · Logic `D-*`) |
 | [`Report/01.MagicSquare_ProblemDefinition_Report.md`](Report/01.MagicSquare_ProblemDefinition_Report.md) | 문제 정의 · Mom Test 근거 · 실패 조건 · 세션 3 8계층 |
 | [`Report/1.mom_test_workbook_magic_square_1004.md`](Report/1.mom_test_workbook_magic_square_1004.md) | Mom Test 인터뷰 워크북 · 증거 3줄 |
 | [`Prompts/magic_square_1004_mom_test_prompts.md`](Prompts/magic_square_1004_mom_test_prompts.md) | Mom Test 멘토·질문 10개(✅/❌) 프롬프트 |
@@ -74,7 +76,8 @@ Mom Test로 검증한 **진짜 문제**(손 검증 시 대각선 누락 → 전�
 MagicSquare_xx/
 ├── README.md                 ← 이 파일
 ├── docs/
-│   └── PRD.md                ← 요구사항 단일 출처
+│   ├── PRD.md                ← 요구사항 단일 출처
+│   └── TDD_RED_TODO.md       ← RED 단계 To Do (U-* / D-*)
 ├── Report/
 │   ├── 01.MagicSquare_ProblemDefinition_Report.md
 │   └── 1.mom_test_workbook_magic_square_1004.md
@@ -94,12 +97,92 @@ MagicSquare_xx/
 
 ---
 
-## 다음 단계 (구현 착수 시)
+## TDD RED — 해야 할 목록
 
-1. `docs/PRD.md` FR-01~08 기준 **RED** 테스트 작성 (`pytest`)
-2. `validate_lines` / `identify_failing_line` **GREEN** 최소 구현
-3. Mom Test 시나리오(대각선 1개 누락) **L3** 테스트로 재현
-4. (이후 버전) 솔버 · Dual-Track UI — PRD §13
+> **Phase:** RED (`tests/`만 변경 · `src/` 구현 금지)  
+> **완료 기준:** `pytest -v --tb=short` → **FAIL** + 기대 실패 유형 일치  
+> **상세·Given/Then:** [`docs/TDD_RED_TODO.md`](docs/TDD_RED_TODO.md)
+
+**우선순위:** D-01, D-02 (Mom Test L3) → D-03~D-07 → U-IN → U-FLOW → U-OUT
+
+### 사전 준비
+
+- [ ] `pip install -e ".[dev]"`
+- [ ] `tests/entity/`, `tests/control/`, `tests/boundary/` 준비
+- [ ] 작업 선언: `Phase: RED · Layer: … · Track: Logic|UI · Test-ID: …`
+
+### Logic Track (`D-*`) — `tests/entity/`, `tests/control/`
+
+| | ID | 파일 | Expected RED |
+|:-:|----|------|--------------|
+| [ ] | **D-01** ★ | `tests/entity/test_d_validate_lines.py` | `ModuleNotFoundError` |
+| [ ] | **D-02** ★ | `tests/entity/test_d_failing_line.py` | `AssertionError` |
+| [ ] | **D-03** | `tests/entity/test_d_check_order.py` | `AssertionError` |
+| [ ] | **D-04** | `tests/entity/test_d_magic_constant.py` | `AssertionError` |
+| [ ] | **D-05** | `tests/entity/test_d_sum_line.py` | `ModuleNotFoundError` |
+| [ ] | **D-06** | `tests/entity/test_d_enumerate_lines.py` | `ModuleNotFoundError` |
+| [ ] | **D-07** | `tests/control/test_d_validate_usecase.py` | `ModuleNotFoundError` |
+
+- [ ] **D-01** — 행·열=34, 대각선 ↙만 ≠34 → `ok=False`, `failing_line="대각선↙"` (FR-05, SC-1)
+- [ ] **D-02** — 행2만 ≠34 → `failing_line="행2"` (FR-07, SC-2)
+- [ ] **D-03** — 검사 순서 행→열→대각선, 첫 실패 줄 (FR-08, SC-3)
+- [ ] **D-04** — 10줄 모두 34 → `ok=True` (FR-06)
+- [ ] **D-05** — `sum_line(cells)` (Skill)
+- [ ] **D-06** — `enumerate_check_lines` → 10 `LineSpec` (Skill)
+- [ ] **D-07** — control 유스케이스 → D-01과 동일 `ValidationResult`
+
+```bash
+pytest tests/entity/test_d_validate_lines.py -v --tb=short
+pytest tests/entity tests/control -v --tb=short
+```
+
+### Boundary Track (`U-*`) — `tests/boundary/`
+
+| | ID | 파일 | Expected RED |
+|:-:|----|------|--------------|
+| [ ] | **U-IN-01** | `tests/boundary/test_u_grid_input.py` | `ModuleNotFoundError` |
+| [ ] | **U-IN-02** | ↑ | `AssertionError` |
+| [ ] | **U-IN-03** | ↑ | `AssertionError` |
+| [ ] | **U-IN-04** | ↑ | `AssertionError` |
+| [ ] | **U-IN-05** | ↑ | `AssertionError` |
+| [ ] | **U-FLOW-01** | `tests/boundary/test_u_flow.py` | `pytest.fail()` RED |
+| [ ] | **U-FLOW-02** | ↑ | `pytest.fail()` RED |
+| [ ] | **U-OUT-01** | `tests/boundary/test_u_result_contract.py` | `pytest.fail()` RED |
+
+- [ ] **U-IN-01** — `grid=None` → **E003**
+- [ ] **U-IN-02** — `grid=3×4` → **E001**
+- [ ] **U-IN-03** — 빈칸 0개(≠2) → **E002**
+- [ ] **U-IN-04** — 값 17 등 → **E003**
+- [ ] **U-IN-05** — `1~16` 중복 → **E004**
+- [ ] **U-FLOW-01** — 크기 위반 시 `validate_lines` **0회**
+- [ ] **U-FLOW-02** — `grid=None` 시 usecase **0회**
+- [ ] **U-OUT-01** — G1 유효 입력 → `ok=True`, `failing_line=None`
+
+```bash
+pytest tests/boundary/test_u_grid_input.py -v --tb=short
+pytest tests/boundary/ -v --tb=short
+```
+
+### RED 공통 (Test-ID 1건당)
+
+- [ ] docstring에 Test-ID · FR · SC 기록
+- [ ] AAA 테스트 작성 후 `pytest` **FAIL** 확인
+- [ ] **Expected RED** 유형 일치 · **`src/` 미변경**
+
+### RED 금지 · Track 완료
+
+- [ ] `skip` / `xfail` / assert 완화 없음
+- [ ] Logic 테스트에서 boundary import·`@patch` 우회 없음
+- [ ] Mom Test 표면 문제(앱·GUI·솔버) FR 추가 없음
+- [ ] Logic Track RED: `pytest tests/entity tests/control` → FAIL
+- [ ] Boundary Track RED: `pytest tests/boundary` → FAIL
+
+### RED 완료 후 (GREEN)
+
+- [ ] D-01 GREEN — `validate_lines` 최소 구현
+- [ ] D-02~D-07 · U-* 순차 GREEN
+- [ ] REFACTOR — `LineSpec`, `constants.py`, `pytest -ra` 전체 green
+- [ ] (이후) 솔버 · Dual-Track UI — PRD §13
 
 ---
 
